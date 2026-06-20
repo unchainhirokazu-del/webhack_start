@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第0章　あなたがこれから手に入れる力 ── WEB HACK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0e12;
+  --bg2:#14161c;
+  --panel:#181b22;
+  --ink:#f4f5f7;
+  --soft:#9aa0ab;
+  --line:#262a33;
+  --acid:#c8ff3d;       /* signature electric lime */
+  --acid-dim:#9fcc2f;
+  --mag:#ff5da2;        /* accent magenta */
+  --blue:#4d7cff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Zen Kaku Gothic New",sans-serif;
+  background:var(--bg);color:var(--ink);
+  line-height:1.85;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.wrap{max-width:760px;margin:0 auto;position:relative}
+section{padding:90px 26px;position:relative}
+.mono{font-family:"JetBrains Mono",monospace}
+.disp{font-family:"Space Grotesk",sans-serif}
+
+/* progress */
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;transform:scaleX(0);transform-origin:left;z-index:999;background:linear-gradient(90deg,var(--acid),var(--mag));box-shadow:0 0 12px var(--acid)}
+@supports (animation-timeline: scroll){
+  #bar{animation:barGrow linear both;animation-timeline:scroll(root)}
+  @keyframes barGrow{to{transform:scaleX(1)}}
+}
+@supports not (animation-timeline: scroll){ #bar{display:none} }
+
+/* reveal */
+/* JSなしのスクロール出現（対応ブラウザのみ動作／非対応では最初から表示） */
+.rv{opacity:1;transform:none}
+@supports (animation-timeline: view){
+  @media (prefers-reduced-motion: no-preference){
+    .rv{opacity:0;transform:translateY(30px);
+      animation:rvIn linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 42%}
+    @keyframes rvIn{to{opacity:1;transform:none}}
+  }
+}
+.d1{}.d2{}.d3{}.d4{}
+
+.eyebrow{font-family:"Space Grotesk";font-size:.78rem;letter-spacing:.32em;text-transform:uppercase;color:var(--acid);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:30px;height:1px;background:var(--acid)}
+h2{font-family:"Zen Kaku Gothic New";font-weight:900;font-size:2rem;line-height:1.5;letter-spacing:.01em;margin-bottom:24px}
+h2 .hl{color:var(--acid)}
+.lead{color:var(--soft);font-size:1rem;font-weight:400}
+
+/* ───────── HERO ───────── */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:60px 26px;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:46px 46px;opacity:.35;mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,#000,transparent 75%)}
+.hero-glow{position:absolute;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(200,255,61,.16),transparent 65%);top:-120px;right:-160px;animation:drift 12s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,40px)}}
+.hero-inner{position:relative;z-index:2}
+.brandtag{font-family:"Space Grotesk";font-size:.82rem;letter-spacing:.4em;color:var(--acid);margin-bottom:34px;text-transform:uppercase}
+.hero-kicker{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--acid);background:rgba(200,255,61,.1);border:1px solid rgba(200,255,61,.3);border-radius:30px;padding:6px 16px;margin-bottom:20px;opacity:0;animation:fade 1s .3s forwards}
+.hero h1{font-family:"Zen Kaku Gothic New";font-weight:900;font-size:2.9rem;line-height:1.42;letter-spacing:.005em;margin-bottom:6px}
+.hero h1 .ln{display:block;overflow:hidden}
+.hero h1 .ln i{display:inline-block;font-style:normal;transform:translateY(110%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 .hl{color:var(--acid)}
+.cost{margin-top:26px;display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fade 1s 1s forwards}
+.cost .chip{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:12px 16px}
+.cost .chip .k{font-family:"Space Grotesk";font-size:.66rem;letter-spacing:.18em;color:var(--soft);text-transform:uppercase}
+.cost .chip .v{font-family:"Space Grotesk";font-weight:600;font-size:1.15rem;color:var(--ink);margin-top:2px}
+.cost .chip.strike .v{text-decoration:line-through;text-decoration-color:var(--mag);color:var(--soft)}
+.cost .arrow{display:flex;align-items:center;color:var(--acid);font-size:1.4rem}
+.cost .chip.win{border-color:var(--acid);box-shadow:0 0 0 1px var(--acid),0 0 24px -8px var(--acid)}
+.cost .chip.win .v{color:var(--acid)}
+.hero .sub{margin-top:30px;color:var(--soft);font-size:1.02rem;max-width:520px;opacity:0;animation:fade 1s 1.2s forwards}
+.scrollcue{margin-top:54px;font-family:"Space Grotesk";font-size:.72rem;letter-spacing:.24em;color:var(--soft);text-transform:uppercase;opacity:0;animation:fade 1s 1.5s forwards;display:flex;align-items:center;gap:10px}
+.scrollcue::after{content:"";width:1px;height:26px;background:linear-gradient(var(--acid),transparent);animation:cue 1.8s infinite}
+@keyframes up{to{transform:none}}
+@keyframes fade{to{opacity:1}}
+@keyframes cue{0%{transform:scaleY(.3);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.3);transform-origin:bottom}}
+
+/* ───────── VISION ───────── */
+.vision{background:var(--bg2);border-bottom:1px solid var(--line)}
+.knockout{display:flex;flex-direction:column;gap:14px;margin:30px 0 36px}
+.ko{display:flex;align-items:center;gap:16px;font-size:1.15rem;font-weight:500}
+.ko .mk{font-family:"Space Grotesk";font-weight:700;width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem}
+.ko.no .mk{background:#2a1d24;color:var(--mag);border:1px solid #45283a}
+.ko.no span{color:var(--soft);text-decoration:line-through;text-decoration-color:#5a3346}
+.ko.yes .mk{background:#1f2a10;color:var(--acid);border:1px solid #3a4d1a}
+.ko.yes span{color:var(--ink)}
+.pillars{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
+.pillar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 22px;position:relative;overflow:hidden;transition:border-color .4s,transform .4s}
+.pillar:hover{border-color:var(--acid);transform:translateX(4px)}
+.pillar .num{position:absolute;top:14px;right:18px;font-family:"Space Grotesk";font-size:2.4rem;font-weight:700;color:#1f232b}
+.pillar .ttl{font-family:"Space Grotesk";font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acid);margin-bottom:6px}
+.pillar h3{font-size:1.18rem;font-weight:700;margin-bottom:8px}
+.pillar p{color:var(--soft);font-size:.9rem}
+@media(min-width:620px){.pillars{grid-template-columns:1fr 1fr 1fr}}
+
+/* ───────── DECONSTRUCT ───────── */
+.decon{background:var(--bg)}
+.blueprint{margin-top:30px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.bp-top{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;font-family:"JetBrains Mono";font-size:.72rem;color:var(--soft)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+.bp-body{padding:8px 0}
+.bp-row{display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--line);transition:background .3s}
+.bp-row:last-child{border-bottom:none}
+.bp-row:hover{background:#1d2129}
+.bp-row .idx{font-family:"Space Grotesk";font-size:.8rem;color:var(--acid);width:26px;flex-shrink:0}
+.bp-row .nm{font-weight:500;font-size:.96rem}
+.bp-row .en{margin-left:auto;font-family:"JetBrains Mono";font-size:.72rem;color:var(--soft)}
+.decon-note{margin-top:18px;font-size:.84rem;color:var(--soft);border-left:2px solid var(--acid);padding-left:14px}
+
+/* ───────── PROMPT ───────── */
+.prompt{background:var(--bg2)}
+.terminal{margin-top:28px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b0c10;box-shadow:0 24px 60px -30px rgba(0,0,0,.8)}
+.term-top{padding:11px 16px;background:#101216;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.term-top .tt{margin-left:8px;font-family:"JetBrains Mono";font-size:.72rem;color:var(--soft)}
+.term-badge{margin-left:auto;font-family:"Space Grotesk";font-size:.62rem;font-weight:600;letter-spacing:.12em;color:#10130a;background:var(--acid);border-radius:20px;padding:3px 11px}
+.copy-btn{margin-left:10px;display:inline-flex;align-items:center;gap:6px;font-family:"Space Grotesk";font-size:.66rem;font-weight:600;letter-spacing:.08em;color:var(--acid);background:rgba(200,255,61,.08);border:1px solid rgba(200,255,61,.35);border-radius:20px;padding:5px 13px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+@media(max-width:520px){.term-badge{display:none}.copy-btn{margin-left:auto}}
+.copy-btn:hover{background:rgba(200,255,61,.16)}
+.copy-btn:active{transform:translateY(1px)}
+.copy-btn.copied{background:var(--acid);color:#10130a;border-color:var(--acid)}
+.copy-btn svg{width:13px;height:13px;flex:none}
+.term-body{padding:20px 18px;font-family:"JetBrains Mono";font-size:.78rem;line-height:1.95;color:#cdd3dd;max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word;tab-size:2}
+.term-body .c{color:#5d6675}
+.term-body .k{color:var(--acid)}
+.term-body .v{color:var(--mag)}
+.term-body .field{color:var(--blue)}
+.copyhint{margin-top:16px;font-family:"Space Grotesk";font-size:.82rem;color:var(--acid);font-weight:600;letter-spacing:.02em}
+.term-body{user-select:all;-webkit-user-select:all}
+.prompt-hint{margin-top:14px;font-size:.82rem;color:var(--soft)}
+.prompt-hint b{color:var(--acid)}
+
+/* ───────── GENERATE (real screen-record, 16:9 landscape player) ───────── */
+.gen{background:var(--bg);text-align:center}
+.player{margin-top:34px;display:flex;flex-direction:column;align-items:center}
+.player-frame{position:relative;width:100%;max-width:560px;border-radius:14px;overflow:hidden;
+  background:#0b0c10;border:1px solid var(--line);
+  box-shadow:0 30px 70px -28px rgba(0,0,0,.85), inset 0 0 0 1px rgba(255,255,255,.03)}
+.player-bar{display:flex;align-items:center;gap:8px;padding:11px 16px;background:#101216;border-bottom:1px solid var(--line)}
+.player-bar .dot{width:11px;height:11px;border-radius:50%}
+.player-bar .dot.r{background:#ff5f57}.player-bar .dot.y{background:#febc2e}.player-bar .dot.g{background:#28c840}
+.player-bar .pt{margin-left:8px;font-family:"JetBrains Mono";font-size:.72rem;color:var(--soft)}
+.player-bar .rec{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:"Space Grotesk";font-size:.64rem;font-weight:600;letter-spacing:.1em;color:#ff7a7a}
+.player-bar .rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 8px #ff4d4d;animation:recblink 1.4s infinite}
+@keyframes recblink{0%,100%{opacity:1}50%{opacity:.25}}
+.player-screen{position:relative;width:100%;aspect-ratio:16/9;background:#0b0c10}
+.player-screen iframe,.player-screen video{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;background:#0b0c10}
+.player-facade{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;-webkit-tap-highlight-color:transparent;
+  background:
+    radial-gradient(120% 80% at 80% 0%, rgba(200,255,61,.10), transparent 55%),
+    radial-gradient(90% 70% at 0% 100%, rgba(120,140,255,.08), transparent 50%),
+    linear-gradient(160deg,#0e1014 0%,#0a0b0e 100%)}
+/* 疑似UI：Claudeアプリでプロンプトを送る画面 */
+.fac-ui{position:absolute;inset:0;padding:6% 7% 0;display:flex;flex-direction:column;gap:3%;opacity:.85;justify-content:flex-start}
+.fac-row{display:flex;gap:3%;align-items:flex-start}
+.fac-av{flex:none;width:5%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,var(--acid),#7a9b1f)}
+.fac-bubble{flex:1;border-radius:10px;padding:2.4% 3%;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06)}
+.fac-bubble.me{background:rgba(200,255,61,.07);border-color:rgba(200,255,61,.16)}
+.fac-line{height:7px;border-radius:4px;background:rgba(236,238,244,.18);margin:5px 0}
+.fac-line.s{width:42%}.fac-line.m{width:68%}.fac-line.l{width:88%}
+.fac-line.acid{background:rgba(200,255,61,.3)}
+.fac-code{margin-top:1%;border-radius:10px;border:1px solid rgba(200,255,61,.14);background:rgba(10,12,14,.7);padding:2.6% 3%;font-family:"JetBrains Mono",monospace;font-size:clamp(7px,1.5vw,11px);line-height:1.8;color:rgba(200,255,61,.55)}
+.fac-code b{color:rgba(236,238,244,.5);font-weight:400}
+.fac-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,11,.1) 0%,rgba(8,9,11,.55) 100%)}
+.player-facade::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.42))}
+.player-facade .play-ico{position:relative;z-index:2;width:68px;height:48px;border-radius:14px;background:rgba(22,24,28,.82);border:1px solid rgba(200,255,61,.5);display:flex;align-items:center;justify-content:center;transition:transform .2s,background .2s}
+.player-facade:hover .play-ico{transform:scale(1.08);background:var(--acid)}
+.player-facade .play-ico svg{width:24px;height:24px;fill:var(--acid);margin-left:3px;transition:fill .2s}
+.player-facade:hover .play-ico svg{fill:#10130a}
+.player-watch{margin-top:14px;display:inline-flex;align-items:center;gap:7px;font-family:"Space Grotesk";font-size:.72rem;font-weight:600;letter-spacing:.06em;color:var(--acid);text-decoration:none;border:1px solid rgba(200,255,61,.35);background:rgba(200,255,61,.08);border-radius:999px;padding:8px 16px;transition:background .2s;-webkit-tap-highlight-color:transparent}
+.player-watch:hover{background:rgba(200,255,61,.16)}
+.player-watch svg{width:14px;height:14px;fill:currentColor}
+.player-cap{margin-top:18px;font-family:"JetBrains Mono";font-size:.72rem;color:var(--soft)}
+
+/* ───────── ETHOS ───────── */
+.ethos{background:var(--bg2)}
+.eq{border-left:2px solid var(--acid);padding:6px 0 6px 20px;margin:22px 0;font-size:1.22rem;font-weight:500;line-height:1.7}
+.eq .src{display:block;margin-top:6px;font-family:"Space Grotesk";font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--acid)}
+
+/* ───────── NEXT / send to specialist content ───────── */
+.next{background:var(--bg)}
+.layers{position:relative;text-align:center;margin:10px 0 34px}
+.layers .top{font-family:"Space Grotesk";font-weight:700;font-size:2.4rem;color:var(--acid)}
+.layers .under{font-family:"Space Grotesk";font-weight:700;font-size:1.1rem;color:var(--soft);letter-spacing:.3em;margin-top:4px}
+.cards{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
+.ncard{display:flex;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .35s,transform .35s,background .35s}
+.ncard:hover{border-color:var(--acid);transform:translateX(5px);background:#1c2028}
+.ncard .ic{width:42px;height:42px;border-radius:10px;background:#1f2a10;border:1px solid #3a4d1a;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--acid);font-family:"Space Grotesk";font-weight:700}
+.ncard .nt{font-weight:700;font-size:1rem}
+.ncard .nd{color:var(--soft);font-size:.84rem;margin-top:2px}
+.ncard .go{margin-left:auto;color:var(--acid);font-size:1.2rem}
+
+/* ───────── CLOSER ───────── */
+.closer{background:linear-gradient(160deg,#14161c,#0d0e12);text-align:center;border-top:1px solid var(--line)}
+.closer h2{font-size:2.1rem}
+.closer .big{display:inline-block;border-bottom:3px solid var(--acid)}
+.cta{display:inline-flex;align-items:center;gap:12px;margin-top:30px;background:var(--acid);color:#10130a;text-decoration:none;border-radius:40px;padding:18px 34px;font-family:"Space Grotesk";font-weight:700;font-size:1.02rem;transition:transform .25s,box-shadow .25s;box-shadow:0 14px 34px -14px var(--acid)}
+.cta:hover{transform:translateY(-3px);box-shadow:0 20px 44px -14px var(--acid)}
+.cta .arr{transition:transform .25s}.cta:hover .arr{transform:translateX(6px)}
+.foot{padding:40px 26px 56px;text-align:center;border-top:1px solid var(--line);background:var(--bg)}
+.foot .fm{font-family:"Space Grotesk";font-weight:700;letter-spacing:.3em;color:var(--acid)}
+.foot .fc{margin-top:10px;font-size:.74rem;color:var(--soft);font-family:"JetBrains Mono"}
+
+@media(max-width:480px){
+  .hero h1{font-size:2.2rem}h2{font-size:1.6rem}
+  .layers .top{font-size:1.9rem}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <div class="brandtag">WEB HACK</div>
+      <div class="hero-kicker">第0章　あなたがこれから手に入れる力</div>
+      <h1>
+        <span class="ln"><i style="animation-delay:.4s">プロンプト</i><i class="hl" style="animation-delay:.4s">1枚</i><i style="animation-delay:.4s">で、</i></span>
+        <span class="ln"><i class="hl" style="animation-delay:.55s">売れるLP</i><i style="animation-delay:.55s">を</i></span>
+        <span class="ln"><i style="animation-delay:.7s">生む、技術。</i></span>
+      </h1>
+      <div class="cost">
+        <div class="chip strike"><div class="k">制作会社に外注</div><div class="v">¥300,000〜</div></div>
+        <div class="chip strike"><div class="k">納期</div><div class="v">数週間</div></div>
+        <div class="arrow">→</div>
+        <div class="chip win"><div class="k">自分で作る</div><div class="v">数分</div></div>
+      </div>
+      <p class="sub">ようこそ、WEB HACK へ。「作れる人」になると、何が変わるのか。あなたがこれから手に入れる力を、まずこの1本で体験してください。</p>
+      <div class="scrollcue">SCROLL</div>
+    </div>
+  </header>
+
+  <!-- VISION -->
+  <section class="vision">
+    <span class="eyebrow rv">What is WEB HACK</span>
+    <h2 class="rv d1">覚える場所じゃない。<br><span class="hl">作れるようになる</span>場所。</h2>
+    <div class="knockout">
+      <div class="ko no rv d1"><span class="mk">✕</span><span>知識を覚える</span></div>
+      <div class="ko yes rv d2"><span class="mk">✓</span><span>売れる成果物を、自分の手で作れる</span></div>
+    </div>
+    <p class="lead rv d2" style="margin-bottom:30px">覚えただけでは、1円にもなりません。だから WEB HACK は、見た目を整えるだけのデザインより、人を動かす力——マーケティングとコピーライティングを、何より大切にします。</p>
+    <div class="pillars">
+      <div class="pillar rv d1"><span class="num">01</span><div class="ttl">Output</div><h3>成果物主義</h3><p>座学で終わらない。手を動かし、形にする。それが評価のすべて。</p></div>
+      <div class="pillar rv d2"><span class="num">02</span><div class="ttl">Marketing</div><h3>マーケティング</h3><p>誰に、何を、どう届けるか。売れる設計から逆算する。</p></div>
+      <div class="pillar rv d3"><span class="num">03</span><div class="ttl">Copywriting</div><h3>コピーライティング</h3><p>言葉が成果を左右する。だから言葉の設計を最重要視する。</p></div>
+    </div>
+  </section>
+
+  <!-- DECONSTRUCT -->
+  <section class="decon">
+    <span class="eyebrow rv">Step 1 — Observe</span>
+    <h2 class="rv d1">売れるLPには、<br><span class="hl">共通する「型」</span>がある。</h2>
+    <p class="lead rv d1">業種が違っても、成果を出すLPの骨格は驚くほど似ています。まずはこの型を、観察して抜き出します。</p>
+    <div class="blueprint rv d2">
+      <div class="bp-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="tt">lp_structure.blueprint</span></div>
+      <div class="bp-body">
+        <div class="bp-row"><span class="idx">01</span><span class="nm">心をつかむ入り口</span><span class="en">hero</span></div>
+        <div class="bp-row"><span class="idx">02</span><span class="nm">悩みへの共感</span><span class="en">empathy</span></div>
+        <div class="bp-row"><span class="idx">03</span><span class="nm">選ばれる理由</span><span class="en">benefits</span></div>
+        <div class="bp-row"><span class="idx">04</span><span class="nm">比較で際立たせる</span><span class="en">comparison</span></div>
+        <div class="bp-row"><span class="idx">05</span><span class="nm">お客様の声</span><span class="en">voice</span></div>
+        <div class="bp-row"><span class="idx">06</span><span class="nm">行動への後押し</span><span class="en">cta</span></div>
+      </div>
+    </div>
+    <p class="decon-note rv d2">※ 参考にするのは「構成」と「雰囲気」だけ。文章やブランドの丸写しは権利侵害になり得ます。型を抜き出し、中身は自分の案件でゼロから作り直すのが鉄則です。</p>
+  </section>
+
+  <!-- PROMPT -->
+  <section class="prompt">
+    <span class="eyebrow rv">Step 2 — Prompt</span>
+    <h2 class="rv d1">会員限定プロンプトを、<br><span class="hl">そのままAIに渡す。</span></h2>
+    <p class="lead rv d1">WEB HACKの会員は、このLP生成プロンプトを無料で使えます。難しい設計はすでに入れてあります。あなたがやることは、プロンプトをコピーして、案件情報を書き換え、参考LPを添付して送るだけです。</p>
+    <div class="terminal rv d2">
+      <div class="term-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="tt">prompt.txt</span><span class="term-badge">AIへの指示文</span><button type="button" class="copy-btn" id="copyBtn" aria-label="プロンプトをコピー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copy-label">コピー</span></button></div>
+      <div class="term-body" id="promptBox"><span class="c"># あなたは一流のLPデザイナー兼フロントエンドエンジニアです。</span>
+<span class="c"># 添付した参考LP画像を「構成とトンマナの参考」として、</span>
+<span class="c"># 新しいLPを1枚のHTML（CSS・JS内包）で完成させてください。</span>
+
+<span class="k"># 前提</span>
+- 参考画像は構成と雰囲気の参考に留め、配色・文言・ブランド名は
+  すべて<span class="v">オリジナルで作り直す</span>こと。
+- 参考LPの文章・ロゴ・ブランド名を流用しないこと。
+- 誇大表現（根拠なき「必ず」「100%」等）は使わないこと。
+
+<span class="k"># 案件情報</span>
+- 業種 / サービス：<span class="field">【完全予約制のネイルサロン】</span>
+- ターゲット：<span class="field">【30〜40代・会話が苦手・時短で通いたい女性】</span>
+- 提供価値（推し3つ）：
+  1. <span class="field">【完全個室で会話量を選べる】</span>
+  2. <span class="field">【フィルイン技法で3〜4週間長持ち】</span>
+  3. <span class="field">【肌・骨格から似合う一色を提案】</span>
+- トーン：<span class="field">【上品・静かな高級感／くすみピンク＋ゴールド】</span>
+- 主要CTA：<span class="field">【LINEで予約】</span>
+- ブランド名：<span class="field">【LUNÉ NAIL】</span>
+
+<span class="k"># 構成（この順で作る）</span>
+1. ヒーロー（キャッチ＋サブ＋主要数値3つ）
+2. 悩みの共感 4つ
+3. 選ばれる理由 3つ
+4. About（理念・世界観）
+5. メニュー / 料金
+6. 比較表（一般的な競合 vs このサービス・6項目）
+7. ご利用の流れ 4ステップ
+8. 数字で見る実績（カウントアップ）
+9. お客様の声 3件（属性タグ付き）
+10. FAQ 6問（アコーディオン）
+11. 最終CTA（特典付き）＋フッター
+
+<span class="k"># デザイン要件</span>
+- スマホ縦画面（幅約460px）最適化・1カラム。
+- 配色は指定トーンで4〜6色に統一。
+- フォントは役割分け（見出し＝明朝系／本文＝ゴシック系）。
+- スクロール出現・数字カウントアップ・FAQ開閉・
+  進捗バー・下部固定CTAバー。
+- prefers-reduced-motion 対応。
+- その業種ならではの意匠を1つ作り、テンプレ感を回避。
+
+<span class="k"># コピー</span>
+- 参考LPを真似ず、ターゲットに刺さる自然な日本語で書く。
+- 1文を短く、スマホで読みやすく。
+
+<span class="k"># 出力</span>
+- 完成した1枚のHTMLをそのまま出力。
+- 店舗情報・料金・実績は「※サンプル」のダミーで入れる。</div>
+    </div>
+    <p class="copyhint rv d2">⧉ 会員限定プロンプトです。長押し（PCはドラッグ）で選択してコピーできます</p>
+    <p class="prompt-hint rv d3"><b>使い方はシンプル。</b>【 】の中を自分の案件に書き換え、参考LP画像を1〜3枚添付。必要に応じて商品画像・人物画像・店舗画像も入れて、AIに送るだけです。</p>
+  </section>
+
+  <!-- GENERATE -->
+  <section class="gen" id="genSection">
+    <span class="eyebrow rv" style="justify-content:center">Step 3 — Generate</span>
+    <h2 class="rv d1">送信。すると、<span class="hl">目の前で組み上がる。</span></h2>
+    <p class="lead rv d1">実際の操作画面の録画です。プロンプトを送ってから、LPが生まれるまで。数日かけていた作業が、この数分に。</p>
+
+    <!-- ════════════════════════════════════════════════════════════
+         ▼ ここに YouTube動画のIDを入れるだけ ▼
+         手順：
+           1. 画面録画を YouTube にアップ
+           2. 動画URL の「ID」部分をコピー
+              通常 https://www.youtube.com/watch?v=【ID】
+              ショート https://youtube.com/shorts/【ID】
+           3. 下の data-yt="" の "" の中に貼り付ける
+              例： data-yt="AbC123xyz45"
+
+         ★ 枠の中でそのまま再生されます（ページから離脱しません）。
+         ★ 枠内再生には、その動画の「埋め込みを許可する」設定が必要です。
+           YouTube Studio →動画→詳細→すべて表示→「埋め込みを許可する」をON。
+           ※ ショート動画は埋め込みが弾かれることがあります。その場合は
+             通常動画として上げ直す（縦長でも1分超にする等）と安定します。
+         ※ data-yt が空のときは、チャット風プレースホルダーが出ます。
+         ════════════════════════════════════════════════════════════ -->
+    <!-- ════════════════════════════════════════════════════════════
+         ▼ 動画を差し替えるには、下の iframe の src 内のID部分を変えるだけ ▼
+            https://www.youtube.com/embed/【ここがID】?rel=0...
+            現在のID： 1YlfRso2Jvc
+
+         ★ 横長(16:9)プレーヤーです。枠の中でそのまま再生され、
+           ページから離脱しません（JS不使用）。
+         ★ 枠内再生には、その動画が「通常動画(横長16:9)」で、かつ
+           「埋め込みを許可する」がONであることが必要です。
+           ※ ショート動画(/shorts/)は埋め込み再生が弾かれます（エラー153）。
+             録画を16:9で書き出して通常動画として上げ直してください。
+         ════════════════════════════════════════════════════════════ -->
+    <div class="player rv d2">
+      <div class="player-frame">
+        <div class="player-bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="pt">claude_app — screen recording</span>
+          <span class="rec">REC</span>
+        </div>
+        <div class="player-screen">
+          <button type="button" class="player-facade" id="ytFacade"
+            data-id="1YlfRso2Jvc"
+            aria-label="動画を再生">
+            <span class="fac-ui" aria-hidden="true">
+              <span class="fac-row">
+                <span class="fac-av"></span>
+                <span class="fac-bubble me">
+                  <span class="fac-line l"></span><span class="fac-line m"></span>
+                  <span class="fac-line acid s"></span>
+                </span>
+              </span>
+              <span class="fac-code">
+                <b># LP生成プロンプト</b><br>
+                &lt;section class="hero"&gt;<br>
+                &nbsp;&nbsp;&lt;h1&gt;...&lt;/h1&gt;<br>
+                &lt;/section&gt;
+              </span>
+            </span>
+            <span class="play-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          </button>
+        </div>
+      </div>
+      <a class="player-watch" id="ytWatch" href="https://youtube.com/shorts/1YlfRso2Jvc" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.5 15.5v-7l6.3 3.5-6.3 3.5z"/></svg>
+        YouTubeで見る
+      </a>
+      <p class="player-cap">Claudeアプリの操作画面。プロンプトを送るだけ。</p>
+    </div>
+  </section>
+
+  <!-- ETHOS -->
+  <section class="ethos">
+    <span class="eyebrow rv">The point</span>
+    <h2 class="rv d1">やることは、たったこれだけ。</h2>
+    <div class="eq rv d1">参考にしたいLPを、AIに添付する。<span class="src">構成と雰囲気を読み取らせる</span></div>
+    <div class="eq rv d2">上のプロンプトを貼り付け、自分の案件情報に書き換える。<span class="src">売れる型をAIに渡す</span></div>
+    <div class="eq rv d3">必要に応じて画像を入れる。すると、LPが完成する。<span class="src">知識ではなく、成果物が手に入る</span></div>
+  </section>
+
+  <!-- NEXT -->
+  <section class="next">
+    <span class="eyebrow rv">But there is a craft behind it</span>
+    <h2 class="rv d1">「一撃」の裏には、<br><span class="hl">「型」がある。</span></h2>
+    <div class="layers rv d1">
+      <div class="top">一撃</div>
+      <div class="under">T Y P E ・ 型</div>
+    </div>
+    <p class="lead rv d1" style="margin-bottom:26px">なぜ、この構成なのか。人を動かすコピーは、どう書くのか。デザインを、どこまで詰めるのか。それを一つずつ、専門コンテンツであなたの武器に変えていきます。</p>
+    <div class="cards">
+      <a class="ncard rv d1" href="#"><span class="ic">構</span><div><div class="nt">LP構成の設計図</div><div class="nd">なぜこの順番が売れるのか。型の理由を分解する。</div></div><span class="go">→</span></a>
+      <a class="ncard rv d2" href="#"><span class="ic">書</span><div><div class="nt">刺さるコピーライティング</div><div class="nd">言葉で人を動かす。WEB HACKの核心。</div></div><span class="go">→</span></a>
+      <a class="ncard rv d3" href="#"><span class="ic">飾</span><div><div class="nt">デザインの詰め方</div><div class="nd">テンプレ感を消す、最後の一手間。</div></div><span class="go">→</span></a>
+    </div>
+  </section>
+
+  <!-- CLOSER -->
+  <section class="closer">
+    <span class="eyebrow rv" style="justify-content:center">Your first step</span>
+    <h2 class="rv d1">あなたは今日から、<br><span class="big">作れる側</span>になる。</h2>
+    <p class="lead rv d1">難しく考えなくて大丈夫。型をなぞるところから、始めましょう。</p>
+    <a class="cta rv d2" href="chapter1.html">第1章へ進む <span class="arr">→</span></a>
+  </section>
+
+  <div class="foot">
+    <div class="fm">WEB HACK</div>
+    <div class="fc">// build the thing. then learn why it worked.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var btn = document.getElementById('copyBtn');
+  var box = document.getElementById('promptBox');
+  if(!btn || !box) return;
+  var labelEl = btn.querySelector('.copy-label');
+  var resetTimer;
+
+  function getText(){
+    // innerText preserves visible line breaks and drops the syntax-highlight spans
+    return (box.innerText || box.textContent || '').replace(/\u00a0/g,' ').trim();
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function showCopied(success){
+    if(labelEl) labelEl.textContent = success ? 'コピーしました' : '選択しました';
+    btn.classList.add('copied');
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(function(){
+      if(labelEl) labelEl.textContent = 'コピー';
+      btn.classList.remove('copied');
+    }, 2000);
+  }
+
+  btn.addEventListener('click', function(){
+    var text = getText();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        showCopied(true);
+      }).catch(function(){
+        showCopied(fallbackCopy(text));
+      });
+    } else {
+      showCopied(fallbackCopy(text));
+    }
+  });
+})();
+
+(function(){
+  var facade = document.getElementById('ytFacade');
+  if(!facade) return;
+  facade.addEventListener('click', function(){
+    // この動画は埋め込み再生が許可されていないため、YouTubeを直接開く
+    window.open('https://youtube.com/shorts/1YlfRso2Jvc', '_blank', 'noopener,noreferrer');
+  });
+})();
+</script>
+</body>
+</html>

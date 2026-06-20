@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第1章　AI時代に本当に必要な「収益化スキル」とは ── WebHack</title>
+<style>
+/* ============================================================
+   WebHack 入口コンテンツ  style.css
+   - すべて .webhack-entry-wrapper 配下にスコープを限定
+   - グローバル(h1,h2,p,a,body)への直接指定はしない
+   - reveal は通常 opacity:1。JS有効時(.webhack-js-enabled)のみ制御
+   ============================================================ */
+
+.webhack-entry-wrapper{
+  /* ---- カラートークン ---- */
+  --wh-bg:#f7f3ea;          /* ページ背景：生成り */
+  --wh-paper:#fffaf0;       /* 本文カード背景 */
+  --wh-ink:#171717;         /* 本文文字 */
+  --wh-ink:#0d0d0d;         /* 本文文字：ほぼ黒で締める */
+  --wh-sub:#7a7368;         /* サブ文字：本文と差を広げる */
+  --wh-accent:#a8701a;      /* アクセント（濃いゴールド／前に出る） */
+  --wh-accent-soft:#d97a2b; /* 強調文の差し色：はっきりしたオレンジ */
+  --wh-dark:#111827;        /* ダーク面 */
+  --wh-line:rgba(25,25,25,.14);
+  --wh-line-strong:rgba(25,25,25,.24);
+  --wh-maxw:720px;
+
+  /* ---- 基本タイポ ---- */
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;
+  color:var(--wh-ink);
+  background:var(--wh-bg);
+  line-height:2;
+  letter-spacing:.02em;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  font-size:17px;
+  display:block;
+  width:100%;
+  min-height:100%;
+  box-sizing:border-box;
+  overflow-x:hidden;
+}
+.webhack-entry-wrapper *{box-sizing:border-box}
+.webhack-entry-wrapper ::selection{background:var(--wh-accent-soft);color:#fff}
+
+/* ===== ダークモード ===== */
+.webhack-entry-wrapper.webhack-dark{
+  --wh-bg:#15140f;
+  --wh-paper:#1c1a14;
+  --wh-ink:#f6efe0;
+  --wh-sub:#9b9281;
+  --wh-accent:#e0ab4d;
+  --wh-accent-soft:#f5c463;
+  --wh-line:rgba(236,228,212,.14);
+  --wh-line-strong:rgba(236,228,212,.24);
+}
+
+/* ============================================================
+   読了進捗バー
+   ============================================================ */
+.webhack-progress{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--wh-accent),var(--wh-accent-soft));
+  z-index:9999;transition:width .1s linear;
+}
+
+/* ============================================================
+   ヘッダー（章ページ・入口共通の細いバー）
+   ============================================================ */
+.webhack-topbar{
+  position:sticky;top:0;z-index:50;
+  background:color-mix(in srgb,var(--wh-bg) 88%,transparent);
+  backdrop-filter:saturate(120%) blur(8px);
+  border-bottom:1px solid var(--wh-line);
+}
+.webhack-topbar-inner{
+  max-width:var(--wh-maxw);margin:0 auto;padding:12px 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.webhack-brand{
+  font-size:.72rem;letter-spacing:.32em;text-indent:.32em;font-weight:700;
+  color:var(--wh-accent);text-decoration:none;white-space:nowrap;
+}
+.webhack-darktoggle{
+  appearance:none;border:1px solid var(--wh-line-strong);background:transparent;
+  color:var(--wh-sub);border-radius:999px;padding:6px 14px;font-size:.7rem;
+  letter-spacing:.15em;cursor:pointer;font-family:inherit;transition:.2s;
+}
+.webhack-darktoggle:hover{border-color:var(--wh-accent);color:var(--wh-accent)}
+.webhack-darktoggle:focus-visible{outline:2px solid var(--wh-accent);outline-offset:2px}
+
+/* ============================================================
+   共通レイアウト
+   ============================================================ */
+.webhack-container{max-width:var(--wh-maxw);margin:0 auto;padding:0 22px}
+
+/* リード／本文 */
+.webhack-entry-wrapper .webhack-article{
+  background:var(--wh-paper);
+  border:1px solid var(--wh-line);
+  border-radius:10px;
+  padding:clamp(28px,6vw,60px) clamp(22px,5vw,56px);
+  margin:32px auto 0;
+  max-width:var(--wh-maxw);
+  box-shadow:0 30px 60px -50px rgba(20,15,5,.6);
+}
+
+.webhack-entry-wrapper p{
+  margin:0 0 1.4em;color:var(--wh-ink);font-size:1.04rem;line-height:1.95;
+  font-weight:450;
+}
+/* リード：章の入りを大きく太く */
+.webhack-entry-wrapper .webhack-lead{
+  font-size:1.22rem;font-weight:700;line-height:1.85;color:var(--wh-ink);
+  margin-bottom:1.1em;letter-spacing:.01em;
+}
+/* 強調語：色＋うっすら下線で前に出す */
+.webhack-entry-wrapper strong{
+  color:var(--wh-accent);font-weight:700;
+  background:linear-gradient(transparent 62%,color-mix(in srgb,var(--wh-accent-soft) 26%,transparent) 0);
+}
+
+/* ===== リズム設計（かたまり読み） ===== */
+/* 段落＝意味のかたまり。かたまり内は br で改行、行間はやや締めて畳みかけを作る */
+.webhack-entry-wrapper .webhack-article p{line-height:1.9}
+/* かたまり同士はしっかり空けて、息継ぎのリズムをつくる */
+.webhack-entry-wrapper .webhack-article p + p{margin-top:2.7em}
+/* 塊の切れ目（ブロック要素）の前後はさらに大きく空ける */
+.webhack-entry-wrapper .webhack-article .webhack-punch,
+.webhack-entry-wrapper .webhack-article .webhack-voice,
+.webhack-entry-wrapper .webhack-article .webhack-sep,
+.webhack-entry-wrapper .webhack-article .webhack-compare,
+.webhack-entry-wrapper .webhack-article .webhack-flow,
+.webhack-entry-wrapper .webhack-article .webhack-tree,
+.webhack-entry-wrapper .webhack-article .webhack-cycle,
+.webhack-entry-wrapper .webhack-article .webhack-quiet{
+  margin-top:3.9em;margin-bottom:3.9em;
+}
+/* ブロック直後の段落は、続きとして近づける */
+.webhack-entry-wrapper .webhack-article .webhack-punch + p,
+.webhack-entry-wrapper .webhack-article .webhack-voice + p,
+.webhack-entry-wrapper .webhack-article .webhack-sep + p{margin-top:0}
+/* リード直後の段落は少しだけ近づける */
+.webhack-entry-wrapper .webhack-article .webhack-lead + p{margin-top:1em}
+
+/* 決め台詞へ向かう「振り」の段落を、助走として少し前に出す */
+.webhack-entry-wrapper .webhack-article p:has(+ .webhack-punch){
+  font-size:1.1rem;font-weight:600;color:var(--wh-ink);
+  margin-bottom:.4em;
+}
+/* かたまりの最初の1行に、左の細い目印を添えて区切りを感じやすく */
+.webhack-entry-wrapper .webhack-article > p{position:relative}
+.webhack-entry-wrapper .webhack-article > p::before{
+  content:"";position:absolute;left:-22px;top:.65em;
+  width:9px;height:2px;border-radius:2px;
+  background:var(--wh-accent);opacity:0;transition:opacity .4s;
+}
+.webhack-entry-wrapper.webhack-js-enabled .webhack-article > p.is-in::before{opacity:.5}
+
+/* 章見出し */
+.webhack-entry-wrapper .webhack-chapter-head{
+  text-align:center;margin:8px 0 44px;
+}
+.webhack-entry-wrapper .webhack-ch-num{
+  font-family:"Outfit",system-ui,sans-serif;font-size:clamp(3rem,11vw,5rem);
+  font-weight:200;line-height:1;color:transparent;-webkit-text-stroke:1px var(--wh-accent);
+  letter-spacing:.05em;opacity:.55;
+}
+.webhack-entry-wrapper .webhack-ch-kicker{
+  font-size:.66rem;letter-spacing:.46em;text-indent:.46em;font-weight:700;
+  color:var(--wh-accent);margin:6px 0 18px;
+}
+.webhack-entry-wrapper h1,
+.webhack-entry-wrapper h2{
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+  color:var(--wh-ink);font-weight:700;letter-spacing:.03em;
+}
+.webhack-entry-wrapper .webhack-ch-title{
+  font-size:clamp(1.5rem,5vw,2.2rem);line-height:1.55;margin:0;
+}
+
+/* セクション小見出し（第2章/第4章内） */
+.webhack-entry-wrapper .webhack-subhead{
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+  text-align:center;font-size:clamp(1.2rem,4vw,1.5rem);line-height:1.7;
+  color:var(--wh-ink);margin:2.6em 0 1.4em;font-weight:700;
+}
+
+/* 決め台詞ブロック */
+.webhack-entry-wrapper .webhack-punch{
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+  text-align:center;font-size:clamp(1.5rem,5.2vw,2.25rem);line-height:1.65;
+  color:var(--wh-ink);margin:2.6em 0;font-weight:800;letter-spacing:.02em;
+}
+.webhack-entry-wrapper .webhack-punch .wh-hl{color:var(--wh-accent-soft)}
+.webhack-entry-wrapper .webhack-punch.is-ember{color:var(--wh-accent-soft)}
+.webhack-entry-wrapper .webhack-punch::before,
+.webhack-entry-wrapper .webhack-punch::after{
+  content:"";display:block;width:46px;height:3px;border-radius:3px;
+  background:var(--wh-accent);margin:28px auto;opacity:.85;
+}
+
+/* 引用（声） */
+.webhack-entry-wrapper .webhack-voice{
+  border-left:4px solid var(--wh-accent);
+  background:color-mix(in srgb,var(--wh-accent) 8%,transparent);
+  padding:18px 22px;margin:1.8em auto;border-radius:0 6px 6px 0;
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+  font-size:1.12rem;line-height:1.95;color:var(--wh-ink);font-weight:600;
+}
+
+/* 区切り */
+.webhack-entry-wrapper .webhack-sep{
+  display:flex;align-items:center;justify-content:center;gap:12px;margin:2.6em 0;
+}
+.webhack-entry-wrapper .webhack-sep .d{width:5px;height:5px;border-radius:50%;background:var(--wh-accent)}
+.webhack-entry-wrapper .webhack-sep .l{width:42px;height:1px;background:var(--wh-line-strong)}
+
+/* 中央の細い文 */
+.webhack-entry-wrapper .webhack-whisper{
+  text-align:center;color:var(--wh-sub);font-size:1rem;margin:2em 0;line-height:1.95;
+}
+.webhack-entry-wrapper .webhack-quiet{
+  text-align:center;color:var(--wh-sub);margin:1.6em 0;line-height:2.4;
+}
+.webhack-entry-wrapper .wh-kw{color:var(--wh-accent);font-weight:700}
+
+/* 比較カード */
+.webhack-entry-wrapper .webhack-compare{display:grid;gap:14px;margin:2.2em 0}
+.webhack-entry-wrapper .webhack-compare .c{
+  border:1px solid var(--wh-line);border-radius:6px;padding:18px 20px;
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:1.06rem;
+  color:var(--wh-sub);background:var(--wh-bg);
+}
+.webhack-entry-wrapper .webhack-compare .c.win{
+  border-color:var(--wh-accent);color:var(--wh-ink);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--wh-accent) 30%,transparent);
+}
+.webhack-entry-wrapper .webhack-compare .t{
+  display:block;font-size:.58rem;letter-spacing:.28em;text-indent:.28em;
+  margin-bottom:8px;color:var(--wh-sub);font-family:system-ui,sans-serif;
+}
+.webhack-entry-wrapper .webhack-compare .c.win .t{color:var(--wh-accent)}
+
+/* フロー図 */
+.webhack-entry-wrapper .webhack-flow{
+  border:1px solid var(--wh-line);border-radius:8px;overflow:hidden;margin:2.2em 0;
+}
+.webhack-entry-wrapper .webhack-flow .row{padding:18px 22px}
+.webhack-entry-wrapper .webhack-flow .row.bad{background:var(--wh-bg)}
+.webhack-entry-wrapper .webhack-flow .row.good{
+  background:color-mix(in srgb,var(--wh-accent) 9%,transparent);
+}
+.webhack-entry-wrapper .webhack-flow .lab{
+  font-size:.58rem;letter-spacing:.26em;text-indent:.26em;margin-bottom:10px;
+  font-family:system-ui,sans-serif;
+}
+.webhack-entry-wrapper .webhack-flow .bad .lab{color:var(--wh-sub)}
+.webhack-entry-wrapper .webhack-flow .good .lab{color:var(--wh-accent)}
+.webhack-entry-wrapper .webhack-flow .steps{font-size:1rem;line-height:1.9;font-weight:600}
+.webhack-entry-wrapper .webhack-flow .bad .steps{color:var(--wh-sub)}
+.webhack-entry-wrapper .webhack-flow .good .steps{color:var(--wh-ink)}
+.webhack-entry-wrapper .webhack-flow .ar{color:var(--wh-accent)}
+.webhack-entry-wrapper .webhack-flow .strike{opacity:.55}
+
+/* 逆算ツリー */
+.webhack-entry-wrapper .webhack-tree{
+  border:1px solid var(--wh-accent);border-radius:8px;margin:1.8em 0;
+  padding:24px 26px;background:color-mix(in srgb,var(--wh-accent) 6%,transparent);
+}
+.webhack-entry-wrapper .webhack-tree .goal{
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:700;
+  font-size:1.2rem;color:var(--wh-accent);margin-bottom:2px;
+}
+.webhack-entry-wrapper .webhack-tree .br{
+  position:relative;padding-left:26px;color:var(--wh-ink);font-size:.98rem;
+  line-height:1.6;margin-top:12px;
+}
+.webhack-entry-wrapper .webhack-tree .br::before{
+  content:"└";position:absolute;left:6px;color:var(--wh-accent);
+}
+.webhack-entry-wrapper .webhack-tree .br.d2{margin-left:22px}
+.webhack-entry-wrapper .webhack-tree .br.d3{margin-left:44px}
+
+/* サイクル */
+.webhack-entry-wrapper .webhack-cycle{
+  text-align:center;font-weight:600;letter-spacing:.08em;font-size:.96rem;
+  color:var(--wh-ink);margin:2em 0;line-height:2.4;
+}
+.webhack-entry-wrapper .webhack-cycle .a{color:var(--wh-accent);margin:0 .3em}
+
+/* ルートカード（第4章） */
+.webhack-entry-wrapper .webhack-routes{margin:2.4em 0}
+.webhack-entry-wrapper .webhack-route{
+  border-top:1px solid var(--wh-line);padding:28px 2px;
+  display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;transition:.3s;
+}
+.webhack-entry-wrapper .webhack-route:last-child{border-bottom:1px solid var(--wh-line)}
+.webhack-entry-wrapper .webhack-route:hover{
+  background:color-mix(in srgb,var(--wh-accent) 5%,transparent);
+}
+.webhack-entry-wrapper .webhack-route .no{
+  font-family:"Outfit",system-ui,sans-serif;font-weight:200;font-size:1.9rem;
+  color:transparent;-webkit-text-stroke:1px var(--wh-accent);line-height:1;
+}
+.webhack-entry-wrapper .webhack-route h3{
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:700;
+  font-size:1.2rem;color:var(--wh-ink);margin:0 0 10px;line-height:1.5;
+}
+.webhack-entry-wrapper .webhack-route h3 .dash{color:var(--wh-accent);margin:0 .3em;font-weight:400}
+.webhack-entry-wrapper .webhack-route p{font-size:.95rem;color:var(--wh-sub);line-height:1.95;margin:0}
+
+/* 約束・締め */
+.webhack-entry-wrapper .webhack-creed{
+  text-align:center;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+  font-size:1.12rem;line-height:2;color:var(--wh-ink);margin:2.4em auto;
+}
+.webhack-entry-wrapper .webhack-creed .row{margin:.3em 0}
+.webhack-entry-wrapper .webhack-creed .gold{color:var(--wh-accent)}
+.webhack-entry-wrapper .webhack-equation{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin:2.4em 0;
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+}
+.webhack-entry-wrapper .webhack-equation .u{display:flex;align-items:baseline;gap:8px}
+.webhack-entry-wrapper .webhack-equation .k{color:var(--wh-sub);font-size:.92rem}
+.webhack-entry-wrapper .webhack-equation .v{color:var(--wh-accent);font-size:1.1rem;font-weight:700}
+.webhack-entry-wrapper .webhack-equation .sl{color:var(--wh-line-strong)}
+.webhack-entry-wrapper .webhack-closer{
+  text-align:center;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+  font-size:clamp(1.3rem,4vw,1.7rem);line-height:1.85;color:var(--wh-ink);margin:2.2em 0 1em;
+}
+.webhack-entry-wrapper .webhack-closer .em{color:var(--wh-accent-soft)}
+.webhack-entry-wrapper .webhack-signoff{
+  text-align:center;color:var(--wh-accent);font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+  font-size:1.1rem;letter-spacing:.08em;margin-top:2em;
+}
+
+/* ============================================================
+   入口ページ（LP風）
+   ============================================================ */
+.webhack-entry-wrapper .webhack-hero{
+  text-align:center;padding:clamp(60px,14vh,130px) 22px clamp(40px,8vh,70px);
+  position:relative;
+  background:
+    radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--wh-accent) 12%,transparent),transparent 60%);
+}
+.webhack-entry-wrapper .webhack-hero .eyebrow{
+  font-size:.68rem;letter-spacing:.5em;text-indent:.5em;font-weight:700;
+  color:var(--wh-accent);margin-bottom:30px;
+}
+.webhack-entry-wrapper .webhack-hero h1{
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+  font-size:clamp(2.2rem,8vw,4rem);line-height:1.4;color:var(--wh-ink);
+  letter-spacing:.04em;margin:0;
+}
+.webhack-entry-wrapper .webhack-hero h1 .em{color:var(--wh-accent-soft)}
+.webhack-entry-wrapper .webhack-hero .hero-sub{
+  margin:30px auto 0;max-width:30em;color:var(--wh-sub);font-size:1.02rem;line-height:2;
+}
+.webhack-entry-wrapper .webhack-cta{
+  display:inline-block;margin-top:38px;text-decoration:none;
+  background:var(--wh-dark);color:#fbf3df;font-weight:700;letter-spacing:.1em;
+  padding:16px 40px;border-radius:999px;font-size:.95rem;
+  box-shadow:0 18px 40px -22px rgba(17,24,39,.8);transition:.25s;
+}
+.webhack-entry-wrapper .webhack-cta:hover{transform:translateY(-2px);background:#000}
+.webhack-entry-wrapper .webhack-cta:focus-visible{outline:2px solid var(--wh-accent);outline-offset:3px}
+.webhack-entry-wrapper .webhack-cta.alt{
+  background:transparent;color:var(--wh-accent);border:1px solid var(--wh-accent);
+  box-shadow:none;
+}
+.webhack-entry-wrapper .webhack-cta.alt:hover{background:color-mix(in srgb,var(--wh-accent) 10%,transparent)}
+
+.webhack-entry-wrapper .webhack-block{padding:clamp(40px,8vh,72px) 0}
+.webhack-entry-wrapper .webhack-block-title{
+  text-align:center;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+  font-size:clamp(1.3rem,4.6vw,1.9rem);color:var(--wh-ink);margin:0 0 8px;font-weight:700;
+}
+.webhack-entry-wrapper .webhack-block-lead{
+  text-align:center;color:var(--wh-sub);margin:0 auto 36px;max-width:32em;
+}
+
+/* 約束リスト */
+.webhack-entry-wrapper .webhack-promise{display:grid;gap:14px;max-width:var(--wh-maxw);margin:0 auto}
+.webhack-entry-wrapper .webhack-promise .it{
+  background:var(--wh-paper);border:1px solid var(--wh-line);border-left:3px solid var(--wh-accent);
+  border-radius:0 8px 8px 0;padding:18px 22px;color:var(--wh-ink);font-size:.98rem;line-height:1.9;
+}
+.webhack-entry-wrapper .webhack-promise .it b{color:var(--wh-accent);font-weight:700}
+
+/* 章カード */
+.webhack-entry-wrapper .webhack-cards{display:grid;gap:16px;max-width:var(--wh-maxw);margin:0 auto}
+@media(min-width:640px){.webhack-entry-wrapper .webhack-cards{grid-template-columns:1fr 1fr}}
+.webhack-entry-wrapper .webhack-card{
+  display:block;text-decoration:none;background:var(--wh-paper);
+  border:1px solid var(--wh-line);border-radius:10px;padding:26px 26px;
+  transition:.25s;color:var(--wh-ink);position:relative;overflow:hidden;
+}
+.webhack-entry-wrapper .webhack-card:hover{
+  border-color:var(--wh-accent);transform:translateY(-3px);
+  box-shadow:0 24px 50px -34px rgba(20,15,5,.6);
+}
+.webhack-entry-wrapper .webhack-card .cnum{
+  font-family:"Outfit",system-ui,sans-serif;font-weight:200;font-size:2.4rem;
+  color:transparent;-webkit-text-stroke:1px var(--wh-accent);line-height:1;opacity:.6;
+}
+.webhack-entry-wrapper .webhack-card .ctitle{
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:700;
+  font-size:1.12rem;margin:12px 0 8px;color:var(--wh-ink);line-height:1.5;
+}
+.webhack-entry-wrapper .webhack-card .cdesc{font-size:.88rem;color:var(--wh-sub);line-height:1.8;margin:0}
+.webhack-entry-wrapper .webhack-card .cgo{
+  margin-top:16px;font-size:.78rem;letter-spacing:.12em;color:var(--wh-accent);font-weight:700;
+}
+
+/* ============================================================
+   前後ナビ
+   ============================================================ */
+.webhack-entry-wrapper .webhack-nav{
+  max-width:var(--wh-maxw);margin:36px auto 0;display:grid;gap:12px;
+  grid-template-columns:1fr;padding:0 22px 70px;
+}
+@media(min-width:560px){
+  .webhack-entry-wrapper .webhack-nav.two{grid-template-columns:1fr 1fr}
+  .webhack-entry-wrapper .webhack-nav.three{grid-template-columns:1fr 1fr 1fr}
+}
+.webhack-entry-wrapper .webhack-navbtn{
+  text-decoration:none;border:1px solid var(--wh-line-strong);border-radius:8px;
+  padding:16px 18px;background:var(--wh-paper);color:var(--wh-ink);transition:.2s;
+  display:flex;flex-direction:column;gap:4px;
+}
+.webhack-entry-wrapper .webhack-navbtn:hover{border-color:var(--wh-accent)}
+.webhack-entry-wrapper .webhack-navbtn .dir{
+  font-size:.62rem;letter-spacing:.2em;color:var(--wh-sub);font-weight:700;
+}
+.webhack-entry-wrapper .webhack-navbtn .ttl{font-size:.98rem;font-weight:700;color:var(--wh-ink)}
+.webhack-entry-wrapper .webhack-navbtn.is-next{text-align:right}
+.webhack-entry-wrapper .webhack-navbtn.is-primary{
+  background:var(--wh-dark);border-color:var(--wh-dark);
+}
+.webhack-entry-wrapper .webhack-navbtn.is-primary .ttl{color:#fbf3df}
+.webhack-entry-wrapper .webhack-navbtn.is-primary .dir{color:var(--wh-accent-soft)}
+
+/* トップへ戻る */
+.webhack-totop{
+  position:fixed;right:18px;bottom:18px;z-index:60;
+  width:46px;height:46px;border-radius:50%;border:1px solid var(--wh-line-strong);
+  background:var(--wh-paper);color:var(--wh-accent);cursor:pointer;
+  font-size:1.1rem;line-height:1;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;
+  box-shadow:0 10px 26px -14px rgba(20,15,5,.5);
+}
+.webhack-totop.show{opacity:1;pointer-events:auto}
+.webhack-totop:hover{transform:translateY(-3px)}
+.webhack-totop:focus-visible{outline:2px solid var(--wh-accent);outline-offset:2px}
+
+/* フッター */
+.webhack-entry-wrapper .webhack-foot{
+  text-align:center;padding:50px 22px 70px;border-top:1px solid var(--wh-line);
+  color:var(--wh-sub);font-size:.6rem;letter-spacing:.32em;text-indent:.32em;
+}
+
+/* ============================================================
+   reveal：通常は表示（opacity:1）。JS有効時のみ隠してアニメ
+   → JS不在・iPhoneプレビューでも本文が必ず見える
+   ============================================================ */
+.webhack-entry-wrapper .webhack-reveal{opacity:1;transform:none}
+.webhack-entry-wrapper.webhack-js-enabled .webhack-reveal{
+  opacity:0;transform:translateY(22px);
+  transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);
+}
+.webhack-entry-wrapper.webhack-js-enabled .webhack-reveal.is-in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  .webhack-entry-wrapper.webhack-js-enabled .webhack-reveal{opacity:1;transform:none;transition:none}
+  .webhack-totop,.webhack-cta,.webhack-card{transition:none}
+}
+
+@media(max-width:560px){
+  .webhack-entry-wrapper{font-size:16px}
+  .webhack-entry-wrapper .webhack-article > p::before{display:none}
+  .webhack-entry-wrapper .webhack-route{grid-template-columns:1fr;gap:6px}
+  .webhack-entry-wrapper .webhack-punch::before,
+  .webhack-entry-wrapper .webhack-punch::after{margin:20px auto}
+}
+
+</style>
+</head>
+<body>
+<div class="webhack-entry-wrapper" id="webhack-top">
+  <div class="webhack-progress" aria-hidden="true"></div>
+
+  <header class="webhack-topbar">
+    <div class="webhack-topbar-inner">
+      <a class="webhack-brand" href="index.html">WEBHACK ENTRANCE</a>
+      <button type="button" class="webhack-darktoggle" aria-pressed="false">DARK</button>
+    </div>
+  </header>
+
+  <article class="webhack-article">
+    <div class="webhack-chapter-head webhack-reveal">
+      <div class="webhack-ch-num">01</div>
+      <div class="webhack-ch-kicker">CHAPTER ONE</div>
+      <h1 class="webhack-ch-title">第1章　AI時代に本当に必要な「収益化スキル」とは</h1>
+    </div>
+
+    <p class="webhack-lead webhack-reveal">ようこそ、WebHackへ。</p>
+    <p class="webhack-reveal">結論から言います。<br>ここで手に入れてほしいのは、AIスキルでは、ありません。</p>
+
+    <div class="webhack-punch webhack-reveal"><span class="wh-hl">収益です。</span></div>
+
+    <p class="webhack-reveal">あなたが本当に欲しかったのは、ChatGPTの使い方でも、最新ツールの知識でもない。<br>自分の力で、お金を生み出せるという、その確信のはずです。</p>
+    <p class="webhack-reveal">だからこの講座は、AIの話からは始めません。<br>あなたの、収入の話から始めます。</p>
+
+    <div class="webhack-sep webhack-reveal"><span class="l"></span><span class="d"></span><span class="l"></span></div>
+
+    <p class="webhack-reveal">少しだけ、思い出してみてください。<br>あなたがこの講座に申し込んだ、あの瞬間のことを。<br>決済ボタンを押す前、ほんの数秒、迷ったはずです。</p>
+
+    <div class="webhack-voice webhack-reveal">「本当に大丈夫だろうか」<br>「また続かないんじゃないか」<br>「今度こそ、何か変わるだろうか」</div>
+
+    <p class="webhack-reveal">それでも、あなたは押した。<br>その指先には、確かに、覚悟が宿っていました。</p>
+
+    <div class="webhack-sep webhack-reveal"><span class="l"></span><span class="d"></span><span class="l"></span></div>
+
+    <p class="webhack-reveal">なぜ、押せたのか。</p>
+    <p class="webhack-reveal">副業を始めたかったから。<br>収入を、増やしたかったから。<br>将来が、少しだけ、怖かったから。<br>会社に、自分の人生を預けたままでいたくなかったから。</p>
+    <p class="webhack-reveal">理由は、人それぞれです。<br>でも、その理由を一枚ずつ剥がしていくと、<br>一番奥に、たった一つの願いが残ります。</p>
+
+    <div class="webhack-punch webhack-reveal">自分の力で、<br><span class="wh-hl">お金を生み出せるようになりたい。</span></div>
+
+    <p class="webhack-reveal">それは、贅沢な願いでは、ありません。<br>むしろ、まっとうな願いです。</p>
+    <p class="webhack-reveal">誰かに評価されなくても。<br>会社の都合に振り回されなくても。<br>自分の手で価値を生み、それが収入に変わる。<br>その感覚を、一度でいいから、味わってみたい。</p>
+    <p class="webhack-reveal">たぶん、あなたが本当に欲しいのは、その先にある、<br><strong>収入。自由。選択肢。そして、安心。</strong><br>これらを、自分の手で、掴みたいのではないでしょうか。</p>
+
+    <div class="webhack-sep webhack-reveal"><span class="l"></span><span class="d"></span><span class="l"></span></div>
+
+    <p class="webhack-reveal">ここで、一つだけ残酷な質問をします。</p>
+    <p class="webhack-reveal">もし、あなたが明日、AIを完璧に使いこなせるようになったとします。<br>ChatGPTも、画像生成も、動画生成も、自由自在。<br>最新ツールも、誰よりも詳しい。<br>それだけで、あなたの口座に、一円でも振り込まれるでしょうか。</p>
+
+    <div class="webhack-punch is-ember webhack-reveal">……振り込まれません。</div>
+
+    <p class="webhack-reveal">厳しい言い方に聞こえたら、ごめんなさい。<br>でも、ここで目を逸らしてしまうと、<br>あなたはこの先、半年後も、今と同じ場所に立っています。<br>だから、はっきり言わせてください。</p>
+
+    <div class="webhack-punch webhack-reveal">AIが使えることと、稼げることは、<br><span class="wh-hl">まったくの別物です。</span></div>
+
+    <p class="webhack-reveal">包丁を持っている人が、全員、料理人ではありません。<br>カメラを持っている人が、全員、プロではありません。<br>それと同じです。</p>
+    <p class="webhack-reveal">AIは、確かにすごい。<br>人類がこれまで手にした中で、最も強力な道具の一つです。<br>でも、道具は、道具です。<br>握っているだけでは、一円も生みません。</p>
+
+    <p class="webhack-reveal">では、この強力な道具を、本物の「収入」に変えるために、<br>あなたは何を学べばいいのか。<br>その答えは、この入り口コンテンツを読み終える頃に、<br>はっきりと、あなたの中に像を結びます。</p>
+    <p class="webhack-reveal">今は、これだけ覚えておいてください。<br>WebHackは、AIスクールでは、ありません。<br><strong>収益化スクール</strong>です。</p>
+
+    <p class="webhack-reveal">ゴールは、いつだって、収益。<br>AIは、そこへ最速でたどり着くための、武器にすぎません。<br>この一点さえ握れば、もう、迷いません。</p>
+
+    <p class="webhack-whisper webhack-reveal">では、次の章で、<br>「なぜ、AIを学んでも、ほとんどの人が稼げないのか」<br>その理由を、根っこから、一緒に解き明かしていきましょう。<br>ここを理解できるかどうかで、あなたの半年後が、変わります。</p>
+  </article>
+
+  <!-- 前後ナビ -->
+  <nav class="webhack-nav two">
+    <a class="webhack-navbtn" href="index.html"><span class="dir">← 入口へ戻る</span><span class="ttl">WebHack Entrance</span></a>
+    <a class="webhack-navbtn is-next is-primary" href="chapter2.html"><span class="dir">第2章へ進む →</span><span class="ttl">ChatGPTを学んでも稼げない理由</span></a>
+  </nav>
+
+  <footer class="webhack-foot">WEBHACK ── A SCHOOL FOR EARNING</footer>
+  <button type="button" class="webhack-totop" aria-label="ページ上部へ戻る">↑</button>
+</div>
+<script>
+/* ============================================================
+   WebHack 入口コンテンツ  script.js
+   - JSが動いて初めて .webhack-js-enabled を付与
+     → これが付くまで本文は opacity:1 で必ず表示される
+   - 進捗バー / トップへ戻る / ダークモード / フェードイン
+   ============================================================ */
+(function () {
+  "use strict";
+
+  function init(wrapper) {
+    if (!wrapper) return;
+
+    // JS有効フラグ（このクラスが付いて初めてrevealが隠れる）
+    wrapper.classList.add("webhack-js-enabled");
+
+    var progress = wrapper.querySelector(".webhack-progress");
+    var toTop = wrapper.querySelector(".webhack-totop");
+    var darkToggle = wrapper.querySelector(".webhack-darktoggle");
+
+    /* ---- ダークモード（localStorageは使わずメモリ保持のみ） ---- */
+    if (darkToggle) {
+      darkToggle.addEventListener("click", function () {
+        var on = wrapper.classList.toggle("webhack-dark");
+        darkToggle.textContent = on ? "LIGHT" : "DARK";
+        darkToggle.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    /* ---- 進捗バー＆トップ戻る表示 ---- */
+    function onScroll() {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var ratio = max > 0 ? doc.scrollTop / max : 0;
+      if (progress) progress.style.width = (ratio * 100) + "%";
+      if (toTop) {
+        if (doc.scrollTop > 600) toTop.classList.add("show");
+        else toTop.classList.remove("show");
+      }
+    }
+    document.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    if (toTop) {
+      toTop.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    /* ---- フェードイン ---- */
+    var targets = wrapper.querySelectorAll(".webhack-reveal");
+    var reduce = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduce || !("IntersectionObserver" in window)) {
+      // 演出なし：即表示
+      for (var i = 0; i < targets.length; i++) targets[i].classList.add("is-in");
+      return;
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("is-in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -7% 0px" });
+
+    targets.forEach(function (el) { io.observe(el); });
+
+    // 初期表示域で出てこない取りこぼし防止（フォールバック）
+    setTimeout(onScroll, 60);
+  }
+
+  function boot() {
+    var wrappers = document.querySelectorAll(".webhack-entry-wrapper");
+    for (var i = 0; i < wrappers.length; i++) init(wrappers[i]);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+
+</script>
+</body>
+</html>
